@@ -1,7 +1,7 @@
 import random
 import numpy as np
 from typing import List
-from auction_env import clamp, run_random_n_auction
+from auction_env import clamp, run_random_n_auction, run_episode_wallets
 from strategies import Genome, random_genome, F_ET_ONLY, F_N_AWARE, N_HAT
 
 def evaluate_fitness(genome: Genome, population: List[Genome], p_join: float, n_auctions: int) -> float:
@@ -76,7 +76,19 @@ def evolve(pop_size=120, generations=60, p_join=0.10, eval_auctions=800, elite_f
 
 
     for gen in range(generations):
-        fits = [evaluate_fitness(g, pop, p_join=p_join, n_auctions=eval_auctions) for g in pop]
+        fits = [
+            evaluate_fitness_longrun(
+                g, pop,
+                p_join=p_join,
+                episode_T=200,
+                n_episodes=30,
+                init_wallet=1000.0,
+                bankrupt_penalty=5.0,
+                seed=seed + gen 
+            )
+            for g in pop
+        ]
+
         ranked = sorted(zip(pop, fits), key=lambda x: x[1], reverse=True)
         pop, fits = map(list, zip(*ranked))
 
@@ -107,7 +119,19 @@ def evolve(pop_size=120, generations=60, p_join=0.10, eval_auctions=800, elite_f
 
         pop = new_pop
 
-    final_fits = [evaluate_fitness(g, pop, p_join=p_join, n_auctions=eval_auctions * 2) for g in pop]
+    final_fits = [
+        evaluate_fitness_longrun(
+            g, pop,
+            p_join=p_join,
+            episode_T=400,
+            n_episodes=50,
+            init_wallet=1000.0,
+            bankrupt_penalty=5.0,
+            seed=seed + 999
+        )
+        for g in pop
+    ]
+
     best_i = int(np.argmax(final_fits))
     return pop[best_i], pop, history
 
@@ -144,3 +168,82 @@ def evaluate_value_of_n_info(population: List[Genome], p_join: float, n_auctions
 
     # if you prefer "per auction participation", we can compute that too — but this is already informative
     return avg_win_pnl_n, avg_win_pnl_e, (avg_win_pnl_n - avg_win_pnl_e)
+
+def evaluate_fitness_longrun(
+    genome: Genome,
+    population: List[Genome],
+    p_join: float,
+    episode_T: int = 200,
+    n_episodes: int = 30,
+    init_wallet: float = 1000.0,
+    bankrupt_penalty: float = 5.0,
+    seed: int = 0,
+) -> float:
+    """
+    Long-run fitness: expected log(final_wallet) with bankruptcy penalty.
+
+    Key point:
+      - N-aware sees true n
+      - ET-only uses N_HAT
+    """
+    # use object identity, not equality (dataclass eq could collide)
+    gid = id(genome)
+
+    scores = []
+    bankrupts = 0
+
+    for e in range(n_episodes):
+        # fresh wallets per episode
+        # We'll run our own loop here so we can control n_obs per family.
+        # (We reuse auction_env's tv+signals logic.)
+        import random
+        import numpy as np
+        from auction_env import sample_tv, generate_signals
+
+        rng_seed = seed + 10_000 * e
+        random.seed(rng_seed)
+        np.random.seed(rng_seed)
+
+        wallets = {id(g): float(init_wallet) for g in population}
+        bankrupt_ids = set()
+
+        for t in range(episode_T):
+            alive = [g for g in population if wallets[id(g)] > 0.0]
+            if len(alive) < 2:
+                break
+
+            players = [g for g in alive if random.random() < p_join]
+            if len(players) < 2:
+                players = random.sample(alive, k=2)
+
+            n = len(players)
+            tv = sample_tv()
+            signals = generate_signals(tv, n)
+
+            bids = []
+            for g, (et, sigma) in zip(players, signals):
+                n_obs = n if g.family == F_N_AWARE else N_HAT
+                b = g.bid(et, sigma, n_obs)
+                b = clamp(b, 0.0, 200.0)
+                b = min(b, wallets[id(g)])
+                bids.append(b)
+
+            winner_i = int(np.argmax(bids))
+            winner = players[winner_i]
+            pnl = tv - bids[winner_i]
+            wallets[id(winner)] += pnl
+
+            if wallets[id(winner)] <= 0.0:
+                wallets[id(winner)] = 0.0
+                bankrupt_ids.add(id(winner))
+
+        final_w = wallets.get(gid, 0.0)
+        if gid in bankrupt_ids or final_w <= 0.0:
+            bankrupts += 1
+
+        # log utility for long-run growth; +1 to avoid log(0)
+        import math
+        scores.append(math.log(final_w + 1.0))
+
+    bankrupt_rate = bankrupts / max(n_episodes, 1)
+    return float(np.mean(scores)) - bankrupt_penalty * bankrupt_rate

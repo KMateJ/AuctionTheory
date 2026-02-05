@@ -85,3 +85,82 @@ def run_random_n_auction(population, p_join: float = 0.10, min_n: int = 2):
     res = run_first_price_auction(players, n_bidders=n)
     res["n"] = n
     return res, players
+
+
+# ---------- Multi-auction episode with wallets ----------
+
+def run_episode_wallets(
+    population: List["Bidder"],
+    p_join: float = 0.10,
+    T: int = 200,
+    init_wallet: float = 1000.0,
+    min_n: int = 2,
+    seed: Optional[int] = None,
+) -> Dict:
+    """
+    Runs an episode of T auctions with wallets.
+    - Everyone starts with init_wallet
+    - Winner's pnl is added to their wallet
+    - Bid is capped by wallet
+    - Bankrupt players (wallet <= 0) can't participate further
+
+    Returns:
+      {
+        "final_wallets": {id(player): wallet},
+        "bankrupt_ids": set(...),
+        "steps_run": int,
+        "wallet_path": optional list of snapshots (lightweight)
+      }
+    """
+    if seed is not None:
+        random.seed(seed)
+        np.random.seed(seed)
+
+    wallets: Dict[int, float] = {id(g): float(init_wallet) for g in population}
+    bankrupt_ids = set()
+
+    # optional: track a few snapshots (cheap); comment out if not needed
+    wallet_path = []
+
+    for t in range(T):
+        alive = [g for g in population if wallets[id(g)] > 0.0]
+        if len(alive) < min_n:
+            # not enough players to run an auction
+            break
+
+        # sample participants among alive
+        players = [g for g in alive if random.random() < p_join]
+        if len(players) < min_n:
+            players = random.sample(alive, k=min_n)
+
+        n = len(players)
+        tv = sample_tv()
+        signals = generate_signals(tv, n)
+
+        bids = []
+        for g, (et, sigma) in zip(players, signals):
+            b = g.bid(et, sigma, n)  # note: if you need N_HAT logic, do it outside or override in Bidder
+            b = clamp(b, 0.0, 200.0)
+            b = min(b, wallets[id(g)])  # wallet cap
+            bids.append(b)
+
+        winner_i = int(np.argmax(bids))
+        winner = players[winner_i]
+        winning_bid = bids[winner_i]
+        pnl = tv - winning_bid
+
+        wallets[id(winner)] += pnl
+
+        if wallets[id(winner)] <= 0.0:
+            wallets[id(winner)] = 0.0
+            bankrupt_ids.add(id(winner))
+
+        # snapshot (optional)
+        wallet_path.append((t, n, id(winner), pnl, wallets[id(winner)]))
+
+    return {
+        "final_wallets": wallets,
+        "bankrupt_ids": bankrupt_ids,
+        "steps_run": len(wallet_path),
+        "wallet_path": wallet_path,
+    }
