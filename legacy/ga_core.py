@@ -1,8 +1,8 @@
 import random
 import numpy as np
 from typing import List
-from auction_env import clamp, run_random_n_auction, run_episode_wallets
-from strategies import Genome, random_genome, F_ET_ONLY, F_N_AWARE, N_HAT
+from legacy.auction_env import clamp, run_random_n_auction, run_episode_wallets
+from legacy.strategies import Genome, random_genome, F_ET_ONLY, F_N_AWARE, N_HAT
 
 def evaluate_fitness(genome: Genome, population: List[Genome], p_join: float, n_auctions: int) -> float:
     """
@@ -198,7 +198,7 @@ def evaluate_fitness_longrun(
         # (We reuse auction_env's tv+signals logic.)
         import random
         import numpy as np
-        from auction_env import sample_tv, generate_signals
+        from legacy.auction_env import sample_tv, generate_signals
 
         rng_seed = seed + 10_000 * e
         random.seed(rng_seed)

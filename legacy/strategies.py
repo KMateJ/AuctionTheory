@@ -1,6 +1,6 @@
 import random, math
 from dataclasses import dataclass
-from auction_env import clamp, Bidder
+from legacy.auction_env import clamp, Bidder
 
 # Family IDs
 F_ET_ONLY = 0     # bid = a*ET
