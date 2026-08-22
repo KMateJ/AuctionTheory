@@ -13,7 +13,8 @@ claim that the next stage relies on:
 3. **Price** — show a monopolist seller can extract that value with a posted price.
 4. **Mechanism** — realize that price in a concrete two-round auction mechanism.
 5. **Comparative statics** — show how the value of information depends on competition.
-6. **(Open) Equilibrium** — ask whether buying information is a game-theoretic best response.
+6. **Equilibrium** — show whether buying information is a game-theoretic best response,
+   and who gains when the whole field becomes informed.
 
 ## Model
 
@@ -34,6 +35,7 @@ src/
   info_value.py   # conditional-win-probability bank, optimal informed bid, VoI
   pricing.py      # VoI(v) curve, posted-price demand and revenue
   two_round.py    # two-round mechanism: buy info between rounds, revise bid
+  equilibrium.py  # VoI as a function of the share of informed rivals; participation fixed point
 
 notebooks/
   0setup.ipynb                          # environment / shared imports (stub)
@@ -43,6 +45,7 @@ notebooks/
   4information_pricing.ipynb            # Stage 3: seller's posted-price problem
   5two_round_mechanism.ipynb           # Stage 4: two-round mechanism
   6value_of_information_vs_n.ipynb      # Stage 5: VoI vs number of bidders
+  7information_equilibrium.ipynb        # Stage 6: equilibrium — is buying a best response?
 
 legacy/                                # earlier genetic-algorithm exploration (superseded)
 ```
@@ -125,34 +128,40 @@ matters less per unit of available profit as competition rises. At `n = 2` all t
 products coincide exactly (with a single rival, every percentile of one value is that
 value); the q=75 premium **fans out** only as more rivals appear to summarize.
 
+### Stage 6 — Buying is a best response, and bidders (not the auctioneer) gain (notebook 7)
+
+Letting each rival be independently informed with probability `μ` (informed strategy held
+at best-response-to-benchmark; only participation varied) gives three results at `n = 4`:
+
+- **Buying never unravels.** VoI stays strictly positive at every `μ`. Buying is always a
+  positive-value best response; there is no collapse to zero.
+- **Congestion bites only for the strong-rival product.** VoI(q=75) erodes ~31% as the
+  field becomes informed (0.019 → 0.013), producing a genuine interior participation fixed
+  point (`μ* ≈ 0.65` at an illustrative price). VoI(q=25) and VoI(q=50) are essentially
+  flat in `μ` — no congestion, all-or-nothing participation.
+- **Not a prisoner's dilemma — the opposite.** Average per-bidder surplus *rises*
+  monotonically as the field becomes informed (≈ 0.050 → 0.060–0.062) for all products.
+  In independent private values, more informed bidders shade sharper and collectively
+  extract surplus **from the auctioneer**, not from each other. Information transfers
+  surplus from the seller of the good to the bidders.
+
+**Caveat / next refinement:** these VoI(μ) curves average over all bidder values `v`. The
+monopoly prices from Stage 3 target the high-`v` tail, so a fully correct participation
+model makes the buy decision depend on `v`; and the informed *strategy* itself is not yet
+re-equilibrated (only participation is). Both are natural next steps.
+
 ## Headline story
 
 > Information about competitors has strictly positive value; a monopolist can price and
-> extract it; a simple two-round mechanism realizes that price; and the value is greatest
-> in **thin markets**, decaying rapidly with competition while the premium for
-> "strong-rival" signals widens with `n`.
+> extract it; a simple two-round mechanism realizes that price; the value is greatest in
+> **thin markets**, decaying with competition while the premium for "strong-rival" signals
+> widens with `n`; and buying remains a best response in equilibrium — with the gains
+> accruing to bidders at the auctioneer's expense rather than trapping bidders in a
+> prisoner's dilemma.
 
-## Open question — is buying information a game-theoretic best response? (Stage 6)
+## Reference point
 
-All results above measure a **unilateral deviation gain**: the value of buying information
-while rivals stay uninformed (`μ = 0`). The equilibrium question is whether buying survives
-once rivals also respond:
-
-- **Rivals react → information is worth less.** In equilibrium, rival bids already reflect
-  information, so the current numbers are an **upper bound** on VoI.
-- **Purchase is a fixed point.** The equilibrium purchase probability `μ*` solves
-  `VoI(μ*) = price`. Because VoI falls as more rivals buy, this is self-limiting.
-- **Possible prisoner's dilemma.** Information may be privately valuable but collectively
-  harmful: if all buy, bids rise and surplus flows to the seller of the good, potentially
-  leaving every bidder worse off than the no-information benchmark.
-
-Planned test (simulation-tractable, covert-purchase variant first): parameterize rivals as
-informed with probability `μ`, compute `VoI(μ)`, solve for the fixed point `μ*`, and
-compare every bidder's equilibrium profit against the no-information benchmark.
-
-Reference point: Persico (2000), "Information Acquisition in Auctions," *Econometrica*.
-
-## How to run
+Persico (2000), "Information Acquisition in Auctions," *Econometrica*.
 
 Each notebook is self-contained and prepends the project root to `sys.path`. Open a
 notebook under `notebooks/` and run cells top to bottom. Later stages (VoI, pricing,
