@@ -36,6 +36,10 @@ src/
   pricing.py      # VoI(v) curve, posted-price demand and revenue
   two_round.py    # two-round mechanism: buy info between rounds, revise bid
   equilibrium.py  # VoI as a function of the share of informed rivals; participation fixed point
+  strategy_equilibrium.py  # (in progress) uninformed best response against a mixed field
+  two_stage.py    # two-stage elimination auction with a revision band: exact field, solver, simulation, VoI under the band
+  own_value_info.py  # costly information about own value: closed-form one-shot, dual-averaging two-stage solver, simulation
+  plotstyle.py    # shared matplotlib style (fixed product colours, one-hue ordinal ramps, reference lines)
 
 notebooks/
   0setup.ipynb                          # environment / shared imports (stub)
@@ -46,6 +50,15 @@ notebooks/
   5two_round_mechanism.ipynb           # Stage 4: two-round mechanism
   6value_of_information_vs_n.ipynb      # Stage 5: VoI vs number of bidders
   7information_equilibrium.ipynb        # Stage 6: equilibrium — is buying a best response?
+  8two_stage_elimination.ipynb          # Stage 7: two-stage elimination mechanism (neutrality) + VoI under the band
+  9band_position_and_pricing.ipynb      # Stage 7b (exploratory): round-1 positioning, demand and pricing of rival information under the band
+  10own_value_information.ipynb         # Stage 8: costly information about own value, one-shot vs two-stage, with and without the band
+
+docs/
+  model.md            # Step 1 formalisation of the one-shot game with endogenous information
+  two_stage_model.md  # the multi-round mechanism: timing, payoffs, Proposition 1, research agenda
+  own_value_model.md  # direction A: costly own-value information in the mechanism; solution methods; round-1 result
+references.bib        # bibliography (entries marked VERIFY must be checked)
 
 legacy/                                # earlier genetic-algorithm exploration (superseded)
 ```
@@ -149,6 +162,73 @@ at best-response-to-benchmark; only participation varied) gives three results at
 monopoly prices from Stage 3 target the high-`v` tail, so a fully correct participation
 model makes the buy decision depend on `v`; and the informed *strategy* itself is not yet
 re-equilibrated (only participation is). Both are natural next steps.
+
+### Stage 7 — The supervisor's multi-round mechanism is revenue-neutral; the band reshapes the value of information (notebook 8)
+
+The thesis frame is now a genuine multi-round mechanism (`docs/two_stage_model.md`,
+`src/two_stage.py`): everyone knows the top `alpha` share of round-1 bids advance, survivors
+must re-bid within `±delta` of their round-1 bid, highest round-2 bid wins at its bid.
+
+- **Proposition 1 (exact).** With survival-only feedback and no information product, every
+  symmetric increasing equilibrium is efficient, round-2 bids equal the one-shot bid
+  `(n-1)/n · v`, round-1 bids are pinned down only up to the band
+  `[β₂/(1+δ), β₂/(1−δ)]`, and revenue is `(n-1)/(n+1)` for every `n`, `alpha`, `delta`.
+  The elimination stage and the 10% rule are revenue-irrelevant in the IPV benchmark. With a
+  single survivor the round-1 bid is unique (`β₂/(1−δ)`) and neutrality still holds.
+- **Solver.** Damped best-response iteration with the opponent field integrated exactly from
+  order statistics (no Monte Carlo in the best response), monotone smoothing, and an
+  `epsilon`-equilibrium stopping rule. It certifies the exact candidates (`epsilon = 0`) in
+  every environment of an `n ∈ {3,4,6,8}`, `alpha ∈ {¼,½,¾}`, `delta ∈ {0,…,0.5}` sweep,
+  reproduces both ends of the round-1 interval at `n = 4`, and reports honestly that it does
+  not converge from far below for `n ≥ 6`.
+- **Exploratory: information under the band** (`n = 4`, one buyer, rivals at the neutral
+  equilibrium). The value of the `q`-percentile product is capped by `delta` (zero at
+  `delta = 0`), depends on the *direction* the band allows (shade-down-only vs bid-up-only
+  selections differ by a factor of two), and the `q = 75` premium survives at every `delta`.
+  The unconstrained reference reproduces the Stage 2 numbers with an independent method.
+
+| `delta` (minimal selection) | q=25 | q=50 | q=75 |
+|---|---:|---:|---:|
+| 0.05 | 0.0024 | 0.0028 | 0.0053 |
+| 0.10 | 0.0032 | 0.0036 | 0.0084 |
+| 0.20 | 0.0033 | 0.0038 | 0.0115 |
+| no band | 0.0049 | 0.0059 | 0.0178 |
+
+Because the band's position inside the admissible interval changes the value of
+information, the information product itself resolves the round-1 indeterminacy. Solving
+round 1 jointly with the purchase decision inside this mechanism is the next step.
+
+### Stage 8 — Costly information about one's own value: the format is no longer neutral (notebook 10)
+
+Direction chosen after Stage 7: bidders only have an estimate `θ` of their value
+(`ω = θ(1 ± σ)`), and survivors may learn the sign at cost `c` between the rounds
+(Compte–Jehiel's idea inside the supervisor's mechanism; `docs/own_value_model.md`).
+
+- **One-shot benchmark in closed form.** Given the acquisition rule, rivals' effective
+  values are i.i.d. and the first-price bid is `β(x) = x − ∫F^{n-1}/F(x)^{n-1}`; only the
+  acquisition rule needs a fixed point.
+- **Two-stage game by dual averaging** (exact quadrature opponent field, ε-certificate).
+  Validated against the closed form in the one-shot case. Two-stage fixed points are
+  approximate equilibria at `ε ≈ 1e-2` (about 4% of the top type's payoff); reported as such.
+- **Findings (n = 4, σ = 0.25).** In the one-shot format cheap information about one's
+  own value *lowers* the auctioneer's revenue (0.60 → 0.58) and raises welfare and bidders'
+  surplus (exact). In the two-stage format only survivors buy, fewer bidders buy than in the
+  one-shot format at every cost, and welfare is lower; the band lowers acquisition, welfare
+  and efficiency further. Without the band the two-stage format earns the auctioneer clearly
+  less than the one-shot format. Whether the band raises revenue above the no-acquisition
+  benchmark is **not yet interpretable**: the measured difference (0.002–0.008) is within
+  the two-stage solver's numerical bias (about +0.003, measured at a prohibitive cost).
+  **Without the band round 1 has no symmetric equilibrium** once information arrives later
+  (everyone wants to out-bid the symmetric round-1 strategy because surviving stays
+  valuable), so the ±10% rule is what gives the first round content. Numbers in notebook 10.
+
+## Literature
+
+`references.bib` collects the references (foundations, information acquisition, feedback,
+two-stage / indicative bidding, entry). Entries marked `VERIFY` were added from memory and
+must be checked before submission; the two working papers in `papers/` are the 2002
+Compte–Jehiel and 2007 Esponda drafts, and the Lee (1984) note in `papers/` is a self-made
+reconstruction, not quotable as Lee's results.
 
 ## Headline story
 

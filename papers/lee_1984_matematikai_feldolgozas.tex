@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hungarian]{babel}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref,enumitem}
+\geometry{margin=2.6cm}
+\newtheorem{proposition}{Állítás}
+\newtheorem{lemma}{Lemma}
+\title{Információszerzés és high--low licitálás elsőáras aukciókban\\\large Lee (1984) matematikai feldolgozása és önálló modellkiegészítések}
+\author{Tanulmányi jegyzet}
+\date{2026. október}
+\begin{document}
+\maketitle
+\noindent\textbf{Forrás:} Tom K. Lee (1984): ``Incomplete Information, High-Low Bidding and Public Information in First Price Auctions'', \emph{Management Science} 30(12), 1490--1496. DOI: \href{https://doi.org/10.1287/mnsc.30.12.1490}{10.1287/mnsc.30.12.1490}.
+
+\medskip
+\noindent\textbf{Módszertani megjegyzés.} Ez \emph{nem} a tanulmány teljes szövegének átirata vagy eredeti bizonyításainak pontos rekonstrukciója. Az eredeti PDF teljes tartalma nem volt megbízhatóan hozzáférhető. Az \textbf{1. rész} a kiadói absztraktban ellenőrizhető megállapításokat ismerteti; a \textbf{2--5. rész} egy \emph{önállóan felépített, illusztratív} aukcióelméleti modell és annak bizonyításai. Ezek képleteit és állításait nem szabad Lee eredeti tételeiként idézni.
+
+\section{A cikk ellenőrizhető fő állításai}
+Lee az egymást követő elsőáras aukciókban előforduló \emph{high--low bidding} jelenségét vizsgálja: két résztvevő közül az egyik egyes tételekre magas, másokra alacsony ajánlatot tesz, míg a másik fordított mintázatot követ. A cikk kimutatja, hogy ez a jelenség információszerzési és licitálási döntések nemkooperatív játékából is előállhat, tehát önmagában nem bizonyít összejátszást.
+
+A kiadói absztrakt szerint (i) ha az eladó információszolgáltatási költsége kisebb, mint a vevők együttes egyensúlyi várható információszerzési költsége, akkor az eladónak megéri nyilvános információt szolgáltatnia; (ii) ha a nyilvános információ nem kivitelezhető, de az eladó tudja, ki szerzett információt, számára előnyös lehet a tájékoztatott vevő személyének aukció előtti nyilvánosságra hozatala. Ezeket itt \emph{a cikk jelentett eredményeiként}, nem pedig az alábbi egyszerűsített modellből automatikusan következő tételekként kezeljük.
+
+\section{Önálló alapmodell: elsőáras aukció költséges információval}
+Legyen két kockázatsemleges licitáló: $i\in\{1,2\}$. Egyetlen tárgy $i$-edik licitáló számára vett értéke $V_i\in[0,1]$. A zárt elsőáras aukcióban $b_i\ge 0$ ajánlatot tesz, a legnagyobb ajánlat nyer, és a nyertes a saját ajánlatát fizeti. Folytonos eloszlásnál a döntetlen valószínűsége nulla. A licitáló realizált haszna:
+\[
+ u_i(b_i,b_j,V_i)=(V_i-b_i)\mathbf{1}\{b_i>b_j\}-c_i a_i,
+\]
+ahol $a_i\in\{0,1\}$ jelzi az információ megvásárlását, $c_i\ge0$ pedig annak költsége. Az információszerzés megelőzi az ajánlattételt.
+
+Ha $a_i=1$, akkor $i$ egy $S_i$ jelet figyel meg; ha $a_i=0$, csak a prior ismeretében licitál. Az információ \emph{értéke} egy adott ellenfél-stratégiával szemben:
+\begin{equation}
+\mathrm{VOI}_i=\mathbb{E}_{S_i}\!\left[\sup_{b\ge0}\mathbb{E}\left[(V_i-b)\mathbf1\{b>B_j\}\mid S_i\right]\right]
+-\sup_{b\ge0}\mathbb{E}\left[(V_i-b)\mathbf1\{b>B_j\}\right].
+\label{eq:voi}
+\end{equation}
+Ha az ellenfél viselkedése az információvásárlás hatására nem változik, akkor az információ megszerzése akkor optimális, ha $\mathrm{VOI}_i\ge c_i$. Játékelméleti egyensúlyban viszont az ellenfél is alkalmazkodhat: ez utóbbi egyenlőtlenség ezért \emph{rögzített ellenfélstratégiára} érvényes döntési feltétel, nem az eredeti Lee-modell teljes egyensúlyi karakterizációja.
+
+\begin{proposition}[Az ingyenes magánjel gyenge értéke rögzített ellenfél mellett]
+Ha $S_i$ megfigyelése ingyenes, és a licitáló az információ megszerzése után szabadon figyelmen kívül hagyhatja a jelet, akkor $\mathrm{VOI}_i\ge0$.
+\end{proposition}
+\begin{proof}
+Jelölje $b^*$ a jel nélkül optimális ajánlatot. A jel megfigyelése utáni feltételes optimalizálás értéke minden $s$ mellett legalább akkora, mint a $b^*$ ajánlat választásának feltételes várható haszna. Átlagolva:
+\[
+\mathbb{E}_{S_i}\!\left[\sup_b\mathbb{E}[u_i^0(b,B_j,V_i)\mid S_i]\right]
+\ge \mathbb{E}_{S_i}\mathbb{E}[u_i^0(b^*,B_j,V_i)\mid S_i]
+=\mathbb{E}[u_i^0(b^*,B_j,V_i)],
+\]
+ahol $u_i^0$ a licitálási haszon az információköltség levonása előtt. A jobb oldal éppen az információ nélküli optimum. Ez a \emph{rögzített ellenfélstratégiára} vonatkozó eredmény.
+\end{proof}
+
+\section{Standard elsőáras egyensúly mint viszonyítási pont}
+Tegyük fel a következő \emph{külön} benchmarkot: $n\ge2$ licitáló értékei függetlenek és egyenletesen eloszlók $[0,1]$-en, mindenki ismeri a saját értékét, és nincs információköltség. Szigorúan növekvő, szimmetrikus licitfüggvényt keresünk.
+
+\begin{proposition}[Szimmetrikus elsőáras egyensúly az egyenletes esetben]
+A fenti benchmarkban egy szimmetrikus Bayes--Nash-egyensúlyi licitfüggvény:
+\[
+\beta(v)=\frac{n-1}{n}v.
+\]
+\end{proposition}
+\begin{proof}
+Ha egy $v$ értékelésű licitáló úgy tesz ajánlatot, mintha típusa $z$ lenne, akkor $\beta(z)$ licittel $z^{n-1}$ valószínűséggel nyer. Várható haszna:
+\[
+\pi(v,z)=(v-\beta(z))z^{n-1}.
+\]
+A $z=v$ pontbeli elsőrendű feltétel:
+\[
+-\beta'(v)v^{n-1}+(n-1)(v-\beta(v))v^{n-2}=0,
+\]
+azaz $v\beta'(v)+(n-1)\beta(v)=(n-1)v$. A $\beta(0)=0$ peremfeltétellel a megoldás $\beta(v)=(n-1)v/n$. Ha a többiek ezt használják, egy $b\in[0,(n-1)/n]$ ajánlattal elért várható haszon
+\[
+(v-b)\left(\frac{nb}{n-1}\right)^{n-1},
+\]
+amelyet $b=(n-1)v/n$ maximalizál; a megengedett tartományon kívüli ajánlatok nem javítják a hasznot. Ez igazolja a legjobb választ.
+\end{proof}
+
+\paragraph{Miért csak viszonyítási pont?} A fenti eredményben minden licitáló ismeri a saját értékét. Lee fő problémája éppen az, hogy az információhoz jutás maga is döntés, és a résztvevők nem feltétlenül tudják, ki mennyire tájékozott. A $\beta(v)$ formulát tehát \emph{nem} azonosítjuk Lee eredeti egyensúlyi licitfüggvényével.
+
+\section{High--low mintázat összejátszás nélkül: konstruktív példa}
+Legyen két tárgy, $A$ és $B$, és két licitáló, mindegyik tárgyra külön elsőáras aukcióval. A realizált magánértékek legyenek:
+\[
+\begin{array}{c|cc}
+& A & B\\ \hline
+\text{1. licitáló}& 9&3\\
+\text{2. licitáló}& 3&9
+\end{array}
+\]
+A számok a magánjelek alapján kialakult értékeléseket illusztrálják. Tegyük fel, hogy egy adott ellenfél-stratégia mellett az optimális ajánlat az értékelés szigorúan növekvő függvénye: $b=\beta(v)$. Ekkor
+\[
+ b_{1A}=\beta(9)>\beta(3)=b_{2A},\qquad
+ b_{1B}=\beta(3)<\beta(9)=b_{2B}.
+\]
+Tehát az 1. licitáló $A$-ra magasat, $B$-re alacsonyat licitál; a 2. licitáló fordítva. A minta \emph{információs vagy értékelésbeli heterogenitással} is előállítható, összehangolt stratégia nélkül.
+
+\paragraph{A példa korlátja.} Ez nem Lee egyensúlyi konstrukciójának bizonyítása: az optimalitás és a jelek endogén megszerzése itt külön nincs levezetve. A példa kizárólag azt mutatja meg, hogy az ajánlatok ellenkező rangsora nem logikai bizonyítéka a kartellnek.
+
+\section{Eladói információszolgáltatás: bevétel és költség}
+Jelölje $R^0$ az eladó várható árbevételét nyilvános információ nélkül, $R^P$ pedig nyilvános jelzés mellett. Ha a nyilvános információ előállítása $C_S$ költségbe kerül, akkor az eladó nettó többlete:
+\[
+\Delta\Pi_S=R^P-R^0-C_S.
+\]
+Így a \emph{definícióból következő} általános döntési szabály:
+\begin{equation}
+\text{Nyilvános információ akkor előnyös az eladónak, ha }
+R^P-R^0>C_S.
+\label{eq:seller}
+\end{equation}
+Ez a feltétel önmagában \emph{nem egyenértékű} a $C_S<\sum_i\mathbb E[c_i a_i]$ feltétellel. Ahhoz, hogy a vevők megtakarított információszerzési költsége az eladó bevételében jelenjen meg, további szerkezeti feltevések vagy egyensúlyi érvelés szükséges. Lee kiadói absztraktja ilyen következtetést jelent saját modelljére; az itt megadott általános jelölésekből ezt nem lehet bizonyítani.
+
+\section{Lehetséges szakdolgozati kiterjesztés: visszajelzés értékesítése}
+Ez a rész \emph{új modellötlet}, nem Lee (1984) állítása. Legyen $t=1,\dots,T$ aukciós kör. A $t$-edik kör után az eladó egy $M_t$ visszajelzést kínálhat megvételre, például a licitek sorrendjét vagy egy percentilisét. A licitáló $p_{it}\ge0$ árat fizethet az üzenetért. Információkészlete:
+\[
+\mathcal I_{i,t+1}=\sigma\bigl(\mathcal I_{it},\,b_{it},\,\mathbf1\{i\text{ nyert }t\text{-ben}\},\,d_{it}M_t\bigr),
+\]
+ahol $d_{it}\in\{0,1\}$ a megvásárlási döntés. Az eladó többkörös bevétele:
+\begin{equation}
+\Pi_S=\mathbb E\!\left[\sum_{t=1}^T b_{w_t,t}
++\sum_{t=1}^{T-1}\sum_{i=1}^n p_{it}d_{it}
+-\sum_{t=1}^{T-1}C_t(M_t)\right],
+\label{eq:dynamic}
+\end{equation}
+ahol $w_t$ a kör nyertese. Az információ \emph{endogén} árát és megvásárlását az egyensúlyban kell meghatározni, figyelembe véve, hogy mások is megvehetik a visszajelzést.
+
+Ha $V_{it}^{\mathrm{buy}}$ és $V_{it}^{\mathrm{no}}$ a licitáló optimális várható \emph{folytatási} haszna a jel megvételével, illetve anélkül, akkor egy adott információs és stratégiai környezetben a fizetési hajlandóság:
+\[
+ W_{it}=V_{it}^{\mathrm{buy}}-V_{it}^{\mathrm{no}},
+\qquad d_{it}=1\ \text{ha}\ W_{it}\ge p_{it}.
+\]
+Az $\eqref{eq:dynamic}$ célfüggvény mutatja a lényegi feszültséget: a jelzésért kapott díj növelheti az eladó közvetlen bevételét, ugyanakkor a későbbi liciteket és ezzel az aukciós bevételt is módosíthatja.
+
+\section{Hivatkozás és helyes forráskezelés}
+\begin{thebibliography}{1}
+\bibitem{Lee1984} Lee, T. K. (1984). Incomplete Information, High-Low Bidding and Public Information in First Price Auctions. \emph{Management Science}, 30(12), 1490--1496. \url{https://doi.org/10.1287/mnsc.30.12.1490}.
+\end{thebibliography}
+\noindent\textbf{Fontos:} Az első szakasz Lee publikált absztraktjának tartalmi összefoglalója. A \textbf{2--6. szakasz} saját pedagógiai rekonstrukció és kiterjesztés, amelyekben felhasznált aukcióelméleti alapállítások nem automatikusan Lee-hez tartoznak.
+\end{document}
